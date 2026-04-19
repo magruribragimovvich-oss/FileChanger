@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Type Changer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page-background" aria-hidden="true">
+        <div class="noise-layer"></div>
+        <div class="grid-lines"></div>
+        <div class="orb orb-one orb-float"></div>
+        <div class="orb orb-two orb-float"></div>
+        <div class="orb orb-three orb-float"></div>
+        <div class="glow-arc"></div>
+    </div>
+
+    <aside class="utility-orbs" aria-hidden="true">
+        <span class="utility-orb orb-float">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18"></path>
+                <path d="M3 12h18"></path>
+            </svg>
+        </span>
+        <span class="utility-orb orb-float">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="6" height="6" rx="1.5"></rect>
+                <rect x="14" y="4" width="6" height="6" rx="1.5"></rect>
+                <rect x="4" y="14" width="6" height="6" rx="1.5"></rect>
+                <rect x="14" y="14" width="6" height="6" rx="1.5"></rect>
+            </svg>
+        </span>
+        <span class="utility-orb orb-float">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6-6 6 6"></path>
+                <path d="M12 3v18"></path>
+                <path d="M6 15l6 6 6-6"></path>
+            </svg>
+        </span>
+    </aside>
+
+    <main class="page-shell">
+        <section class="hero-panel">
+            <h1>File Type Changer</h1>
+            <p class="hero-copy">
+                Upload a supported file, unlock only the conversions that make sense,
+                and download the converted result through the existing Flask workflow.
+            </p>
+
+            <article class="glass-card" id="converterCard" data-state="empty">
+                <div class="card-shine" aria-hidden="true"></div>
+
+                <button type="button" class="card-reset" id="resetButton" aria-label="Reset converter and remove the selected file">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M6 6l12 12"></path>
+                        <path d="M18 6L6 18"></path>
+                    </svg>
+                </button>
+
+                <div class="card-header">
+                    <div class="card-icon" aria-hidden="true">
+                        <span class="card-icon-tab"></span>
+                        <span class="card-icon-body"></span>
+                    </div>
+
+                    <div class="card-heading">
+                        <p class="card-label">Neon conversion panel</p>
+                        <h2 id="cardTitle">Upload files</h2>
+                        <p id="cardSubtitle">Select a supported file to reveal its available conversion paths.</p>
+                    </div>
+                </div>
+
+                <form id="uploadForm" class="upload-form" action="/upload" method="post" enctype="multipart/form-data" novalidate>
+                    <label class="sr-only" for="fileInput">Choose a file to upload</label>
+                    <input
+                        class="sr-only"
+                        id="fileInput"
+                        name="file"
+                        type="file"
+                        accept=".png,.jpg,.jpeg,.webp,.txt,.md,.csv,.xlsx,.pdf"
+                    >
+
+                    <section class="panel panel-empty" id="emptyState">
+                        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-labelledby="dropzoneTitle" aria-describedby="dropzoneHint">
+                            <div class="dropzone-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 16V5"></path>
+                                    <path d="M8 9l4-4 4 4"></path>
+                                    <path d="M5 19h14"></path>
+                                </svg>
+                            </div>
+
+                            <div class="dropzone-copy">
+                                <p class="dropzone-title" id="dropzoneTitle">Choose a file or drag it here</p>
+                                <p class="dropzone-hint" id="dropzoneHint">
+                                    Supported formats: PNG, JPG, JPEG, WEBP, TXT, MD, CSV, XLSX and PDF
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="empty-actions">
+                            <button type="button" class="primary-button browse-button" id="browseButton">Browse file</button>
+                            <p class="support-copy">Conversion options will update automatically after we detect the file extension.</p>
+                        </div>
+                    </section>
+
+                    <section class="panel panel-file is-hidden" id="fileState" aria-live="polite">
+                        <div class="file-summary">
+                            <div class="file-avatar" id="fileAvatar" data-kind="default">
+                                <span class="file-avatar-extension" id="fileAvatarExtension">FILE</span>
+                            </div>
+
+                            <div class="file-text">
+                                <p class="file-name" id="fileName">No file selected</p>
+                                <div class="file-meta">
+                                    <span class="file-badge" id="fileBadge">TYPE</span>
+                                    <span class="file-size" id="fileSize">0 KB</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="controls-row">
+                            <label class="field" for="targetType">
+                                <span class="field-label">Target conversion</span>
+                                <div class="select-shell">
+                                    <select id="targetType" name="target_type" disabled aria-describedby="conversionHint">
+                                        <option value="">Select output type</option>
+                                    </select>
+                                </div>
+                            </label>
+
+                            <button type="submit" class="primary-button convert-button" id="convertButton" disabled>
+                                <span>Convert file</span>
+                            </button>
+                        </div>
+
+                        <p class="helper-text" id="conversionHint">Choose a supported output type to continue.</p>
+
+                        <div class="progress-panel" id="progressPanel" hidden>
+                            <div class="progress-meta">
+                                <span class="progress-status" id="progressStatus">Uploading...</span>
+                                <span class="progress-value" id="progressValue">0%</span>
+                            </div>
+                            <div class="progress-track" aria-hidden="true">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="feedback-message" id="feedbackMessage" hidden aria-live="polite"></div>
+
+                        <div class="result-panel" id="resultPanel" hidden>
+                            <p class="result-label">Output ready</p>
+                            <p class="result-name" id="resultFilename">converted-file.ext</p>
+                            <div class="result-actions">
+                                <a class="primary-button download-button" id="downloadLink" href="#">Download</a>
+                                <button type="button" class="secondary-button" id="convertAnotherButton">Reset</button>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+
+                <noscript>
+                    <p class="noscript-note">JavaScript is required for the interactive upload and conversion experience.</p>
+                </noscript>
+            </article>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
